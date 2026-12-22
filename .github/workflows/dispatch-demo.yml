@@ -1,29 +1,43 @@
 name: Dispatch demo
-run-name: "Dispatch demo: PR #${{ inputs.pull_request }}"
+run-name: "Dispatch demo: PR #${{ inputs.pull-request || inputs.pull_request }}"
 
 on:
   workflow_dispatch:
     inputs:
-      pull_request:
+      pull-request:
         description: Verified pull request number
-        required: true
+        required: false
+        type: string
+      head-sha:
+        description: Verified pull request head SHA
+        required: false
+        type: string
+      # Remove these aliases once all dispatchers send kebab-case inputs.
+      pull_request:
+        description: "Legacy alias for pull-request"
+        required: false
         type: string
       head_sha:
-        description: Verified pull request head SHA
-        required: true
+        description: "Legacy alias for head-sha"
+        required: false
         type: string
 
 permissions: {}
 
 jobs:
   reply:
+    if: >-
+      (inputs.pull-request || inputs.pull_request) &&
+      !(inputs.pull-request && inputs.pull_request) &&
+      (inputs.head-sha || inputs.head_sha) &&
+      !(inputs.head-sha && inputs.head_sha)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       pull-requests: write
     env:
-      PR_NUMBER: ${{ inputs.pull_request }}
-      PR_HEAD_SHA: ${{ inputs.head_sha }}
+      PR_NUMBER: ${{ inputs.pull-request || inputs.pull_request }}
+      PR_HEAD_SHA: ${{ inputs.head-sha || inputs.head_sha }}
     steps:
       - name: Reply to the pull request
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
